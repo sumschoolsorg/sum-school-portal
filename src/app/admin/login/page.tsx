@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { isAdmin, loading, fastLogin } = useAuth();
+  const { isAdmin, loading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -153,30 +153,6 @@ export default function AdminLoginPage() {
               Sign In to Admin Portal
             </Button>
           </form>
-
-          <div className="mt-6 pt-6 border-t border-slate-800">
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              onClick={async () => {
-                setIsLoading(true);
-                try {
-                  await fastLogin('super-admin');
-                  toast.success('Signed in to Firebase Cloud Admin Portal!');
-                  router.push('/admin');
-                } catch {
-                  toast.info('Accessing Admin Portal in offline preview mode.');
-                  router.push('/admin');
-                } finally {
-                  setIsLoading(false);
-                }
-              }}
-              className="w-full border-blue-500/40 text-blue-300 hover:bg-blue-900/30 font-semibold"
-            >
-              ⚡ Fast 1-Click Access (Admin Portal)
-            </Button>
-          </div>
         </div>
 
         <div className="text-center mt-6 text-xs text-slate-500">
