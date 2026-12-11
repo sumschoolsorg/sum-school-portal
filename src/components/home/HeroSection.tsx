@@ -287,7 +287,7 @@ export function HeroSection(props?: {
             </div>
             <div>
               <div className="text-xs text-slate-400">{t('common.affiliation')}</div>
-              <div className="text-sm font-bold text-white">100% Pass</div>
+              <div className="text-sm font-bold text-white">{isTamil ? '100% தேர்ச்சி' : '100% Pass'}</div>
             </div>
           </div>
         </div>

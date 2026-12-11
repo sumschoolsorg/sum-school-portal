@@ -125,4 +125,20 @@ test.describe('SEO Metadata Endpoints', () => {
     expect(text).toContain('https://www.sumschools.org');
     expect(text).not.toContain('sumschool.in');
   });
+
+  test('SEO metadata, JSON-LD structured data, and footer credit render cleanly', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description && description.length > 20).toBe(true);
+
+    const jsonLdScripts = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+    expect(jsonLdScripts.length).toBeGreaterThanOrEqual(2);
+    const combinedSchema = jsonLdScripts.join('\n');
+    expect(combinedSchema).toContain('https://www.sumschools.org');
+    expect(combinedSchema).not.toContain('"https://facebook.com"');
+
+    const footerLink = page.locator('footer a[href="https://www.thenijobs.com/"]');
+    await expect(footerLink).toBeVisible();
+    await expect(page.locator('footer')).toContainText('Website Designed & Developed by THENIJOBS');
+  });
 });

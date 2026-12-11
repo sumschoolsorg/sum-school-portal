@@ -1,44 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { defaultMultiAISettings } from '@/lib/ai/defaultAiSettings';
-import { MultiAISettings } from '@/types/ai';
+import { verifyAdminRequest } from '@/lib/firebaseAdmin';
+import { getServerAISettings, saveServerAISettings } from '@/lib/ai/settingsStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// In-memory runtime settings cache (or persistent fallback)
-let activeSettings: MultiAISettings = { ...defaultMultiAISettings };
+export async function GET(req: NextRequest) {
+  const authResult = await verifyAdminRequest(req, ['super-admin', 'admin']);
+  if (!authResult.ok) {
+    return NextResponse.json({ success: false, error: authResult.error }, { status: authResult.status });
+  }
 
-export async function GET() {
-  // Update live status from env
-  const updated: MultiAISettings = {
-    ...activeSettings,
-    providers: {
-      ...activeSettings.providers,
-      gemini: {
-        ...activeSettings.providers.gemini,
-        hasKeyConfigured: Boolean(process.env.GEMINI_API_KEY),
-        status: process.env.GEMINI_API_KEY ? 'active' : 'not_configured',
-      },
-      openai: {
-        ...activeSettings.providers.openai,
-        hasKeyConfigured: Boolean(process.env.OPENAI_API_KEY),
-        status: process.env.OPENAI_API_KEY ? 'active' : 'not_configured',
-      },
-    },
-  };
-
-  return NextResponse.json({ success: true, settings: updated });
+  const { settings, persistedToCloud } = await getServerAISettings();
+  return NextResponse.json({ success: true, settings, persistedToCloud });
 }
 
 export async function POST(req: NextRequest) {
+  const authResult = await verifyAdminRequest(req, ['super-admin', 'admin']);
+  if (!authResult.ok) {
+    return NextResponse.json({ success: false, error: authResult.error }, { status: authResult.status });
+  }
+
   try {
-    const body = (await req.json()) as Partial<MultiAISettings>;
-    activeSettings = {
-      ...activeSettings,
-      ...body,
-      updatedAt: new Date().toISOString(),
-    };
-    return NextResponse.json({ success: true, settings: activeSettings });
+    const body = (await req.json()) as unknown;
+    const { settings, persistedToCloud } = await saveServerAISettings(body);
+    return NextResponse.json({ success: true, settings, persistedToCloud });
   } catch (err: unknown) {
     return NextResponse.json(
       { success: false, error: err instanceof Error ? err.message : 'Failed to save settings' },

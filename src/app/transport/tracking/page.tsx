@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer';
 import { transportRepository } from '@/lib/repositories';
 import { TransportRoute, TransportStop } from '@/types';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { toast } from 'sonner';
 import {
   Bus,
   Navigation,
@@ -160,7 +161,7 @@ export default function BusTrackingPage() {
   const handleSetNotification = (e: React.FormEvent) => {
     e.preventDefault();
     if (!notifPhone || notifPhone.trim().length < 10) {
-      alert(isTa ? 'தயவுசெய்து சரியான 10 இலக்க செல்போன் எண்ணை உள்ளிடவும்.' : 'Please enter a valid 10-digit mobile number.');
+      toast.error(isTa ? 'தயவுசெய்து சரியான 10 இலக்க செல்போன் எண்ணை உள்ளிடவும்.' : 'Please enter a valid 10-digit mobile number.');
       return;
     }
     const targetStop = activeRoute.stops.find((s) => s.id === notifStopId) || activeRoute.stops[0];

@@ -398,7 +398,7 @@ export default function MigrationAdminPage() {
             </div>
             <div className="flex justify-between">
               <span>Total Cached Records:</span>
-              <strong>{totalRecords} records across 19 stores</strong>
+              <strong>{totalRecords} records across {Object.keys(STORES).length} stores</strong>
             </div>
           </div>
 

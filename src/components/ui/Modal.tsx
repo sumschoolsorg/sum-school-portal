@@ -48,6 +48,7 @@ export function Modal({
 
       // Focus transition ONLY occurs on initial opening transition (false -> true)
       if (!prevIsOpenRef.current) {
+        prevIsOpenRef.current = true;
         previousActiveElement.current = document.activeElement as HTMLElement | null;
 
         // Give DOM time to mount, but NEVER steal focus if user is already focused inside modal

@@ -34,6 +34,7 @@ import {
   achievementRepository,
   testimonialRepository,
 } from '@/lib/repositories';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type {
   HomepageContent,
   AboutContent,
@@ -59,6 +60,7 @@ interface HomePageData {
 }
 
 export default function HomePage() {
+  const { isTamil } = useLanguage();
   // Use default data only as initial rendering state; real data replaces it once loaded
   const [data, setData] = useState<HomePageData>({
     homepage: defaultHomepageContent,
@@ -151,7 +153,7 @@ export default function HomePage() {
             aria-hidden="true"
           />
           <p role="status" aria-live="polite" className="text-sm font-medium text-slate-600">
-            Loading school website content…
+            {isTamil ? 'பள்ளி இணையதள தகவல்கள் ஏற்றப்படுகின்றன…' : 'Loading school website content…'}
           </p>
         </main>
       </div>

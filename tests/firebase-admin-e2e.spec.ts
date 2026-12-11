@@ -1,4 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@sumschools.org';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'admin@1963';
+
+async function signInAsAdmin(page: Page) {
+  await page.goto('/admin/login');
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN_EMAIL);
+  await page.locator('input[type="password"], input[name="password"]').first().fill(ADMIN_PASSWORD);
+  await page.locator('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("Login")').first().click();
+  await page.waitForURL('**/admin', { timeout: 15000 });
+}
 
 test.describe('End-to-End Firebase Connection & Admin Portal Operations', () => {
   test('authenticates with live Firebase admin credentials and validates cloud connection', async ({ page }) => {
@@ -14,8 +25,8 @@ test.describe('End-to-End Firebase Connection & Admin Portal Operations', () => 
     const passwordInput = page.locator('input[type="password"], input[name="password"]').first();
     const submitBtn = page.locator('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("Login")').first();
 
-    await emailInput.fill('admin@sumschools.org');
-    await passwordInput.fill('admin@1963');
+    await emailInput.fill(ADMIN_EMAIL);
+    await passwordInput.fill(ADMIN_PASSWORD);
     await submitBtn.click();
 
     // 3. Verify successful redirection to /admin dashboard
@@ -35,12 +46,8 @@ test.describe('End-to-End Firebase Connection & Admin Portal Operations', () => 
   test('executes end-to-end Firestore write and persistence verification in Homepage Editor', async ({ page }) => {
     page.on('console', msg => console.log('BROWSER LOG:', msg.type(), msg.text()));
 
-    // 1. Fast login into Admin
-    await page.goto('/admin/login');
-    const fastAccessBtn = page.locator('button:has-text("Fast 1-Click Access")');
-    await expect(fastAccessBtn).toBeVisible({ timeout: 10000 });
-    await fastAccessBtn.click();
-    await page.waitForURL('**/admin', { timeout: 15000 });
+    // 1. Sign in with Firebase Admin credentials
+    await signInAsAdmin(page);
 
     // 2. Navigate to /admin/homepage
     await page.goto('/admin/homepage');
@@ -69,12 +76,8 @@ test.describe('End-to-End Firebase Connection & Admin Portal Operations', () => 
   });
 
   test('executes end-to-end CRUD persistence in Admin Announcements', async ({ page }) => {
-    // 1. Fast login into Admin
-    await page.goto('/admin/login');
-    const fastAccessBtn = page.locator('button:has-text("Fast 1-Click Access")');
-    await expect(fastAccessBtn).toBeVisible({ timeout: 10000 });
-    await fastAccessBtn.click();
-    await page.waitForURL('**/admin', { timeout: 15000 });
+    // 1. Sign in with Firebase Admin credentials
+    await signInAsAdmin(page);
 
     // 2. Navigate to /admin/announcements
     await page.goto('/admin/announcements');
@@ -105,27 +108,21 @@ test.describe('End-to-End Firebase Connection & Admin Portal Operations', () => 
     // 4. Verify the new record appears in the list
     await expect(page.locator(`text=${uniqueTitle}`).first()).toBeVisible({ timeout: 10000 });
 
-    // 5. Clean up: Delete the test record
-    const recordRow = page.locator(`tr:has-text("${uniqueTitle}"), div:has-text("${uniqueTitle}")`).first();
-    const deleteBtn = recordRow.locator('button:has-text("Delete"), button[aria-label*="delete" i], button svg.lucide-trash-2, button svg.lucide-trash').first();
-    if (await deleteBtn.isVisible()) {
-      await deleteBtn.click();
+    // 5. Clean up: Delete the exact test record created above
+    const recordRow = page.locator('tbody tr', { hasText: uniqueTitle }).first();
+    const deleteBtn = recordRow.locator('button[title="Delete"]').first();
+    await expect(deleteBtn).toBeVisible({ timeout: 5000 });
+    await deleteBtn.click();
 
-      // Confirm dialog if prompted
-      const confirmBtn = page.locator('button:has-text("Confirm"), button:has-text("Delete"):not([disabled])').last();
-      if (await confirmBtn.isVisible()) {
-        await confirmBtn.click();
-      }
-    }
+    const confirmBtn = page.locator('[role="dialog"] button:has-text("Confirm"), [role="dialog"] button:has-text("Delete")').last();
+    await expect(confirmBtn).toBeVisible({ timeout: 5000 });
+    await confirmBtn.click();
+    await expect(page.locator('tbody tr', { hasText: uniqueTitle })).toHaveCount(0, { timeout: 10000 });
   });
 
   test('validates that /admin/banners shows ONLINE status and hero banners are loaded', async ({ page }) => {
-    // 1. Fast login into Admin
-    await page.goto('/admin/login');
-    const fastAccessBtn = page.locator('button:has-text("Fast 1-Click Access")');
-    await expect(fastAccessBtn).toBeVisible({ timeout: 10000 });
-    await fastAccessBtn.click();
-    await page.waitForURL('**/admin', { timeout: 15000 });
+    // 1. Sign in with Firebase Admin credentials
+    await signInAsAdmin(page);
 
     // 2. Navigate to /admin/banners
     await page.goto('/admin/banners');

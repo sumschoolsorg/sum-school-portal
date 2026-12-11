@@ -50,10 +50,23 @@ service firebase.storage {
         'alumni',
         'academics',
         'management',
+        'correspondent',
         'hero',
         'principal',
         'settings',
-        'admins'
+        'admins',
+        'school_campus',
+        'school_building',
+        'founders',
+        'headmaster',
+        'classrooms',
+        'science_laboratory',
+        'computer_laboratory',
+        'sports',
+        'cultural_events',
+        'students_and_activities',
+        'school_functions',
+        'infrastructure'
       ];
     }
 

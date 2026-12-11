@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface BreadcrumbCrumb {
   label: string;
@@ -13,6 +16,8 @@ interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
+  const { t } = useLanguage();
+
   return (
     <nav
       aria-label="Breadcrumb"
@@ -27,7 +32,7 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
               title="Home"
             >
               <Home className="w-3.5 h-3.5" />
-              <span className="sr-only sm:not-sr-only">Home</span>
+              <span className="sr-only sm:not-sr-only">{t('nav.home', 'Home')}</span>
             </Link>
           </li>
 

@@ -73,6 +73,7 @@ export default function AdmissionsPage() {
     appNo: string;
     studentName: string;
     classApplyingFor: string;
+    phone: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -135,8 +136,18 @@ export default function AdmissionsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.parentName || !formData.studentName || !formData.phone) {
+    if (!formData.parentName.trim() || !formData.studentName.trim() || !formData.phone.trim()) {
       toast.error(t('contact.errorRequired', 'Please complete all required fields.'));
+      return;
+    }
+
+    const phoneDigits = formData.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      toast.error(
+        isTa
+          ? 'சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.'
+          : 'Please enter a valid 10-digit parent mobile number.'
+      );
       return;
     }
 
@@ -170,6 +181,7 @@ export default function AdmissionsPage() {
         appNo: appNumber,
         studentName: formData.studentName,
         classApplyingFor: formData.classApplyingFor,
+        phone: formData.phone.trim(),
       });
 
       toast.success(
@@ -206,9 +218,9 @@ export default function AdmissionsPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSearchTracking = async (queryToSearch?: string) => {
-    const term = (queryToSearch || trackQuery).trim().toUpperCase();
-    const phoneDigits = trackPhone.replace(/\D/g, '');
+  const handleSearchTracking = async (queryToSearch?: string, phoneToSearch?: string) => {
+    const term = (queryToSearch ?? trackQuery).trim().toUpperCase();
+    const phoneDigits = (phoneToSearch ?? trackPhone).replace(/\D/g, '');
     if (!term || phoneDigits.length < 10) {
       toast.error(isTa ? 'விண்ணப்ப எண் மற்றும் 10 இலக்க தொலைபேசி எண்ணை உள்ளிடவும்.' : 'Enter both the Application Number and 10-digit registered Phone Number.');
       return;
@@ -265,7 +277,7 @@ export default function AdmissionsPage() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main id="main-content" className="flex-1 bg-slate-50/50 dark:bg-slate-950">
-        <Breadcrumbs items={[{ label: t('header.admissions', 'Admissions') }]} />
+        <Breadcrumbs items={[{ label: t('nav.admissions', 'Admissions') }]} />
         {/* Hero Banner */}
         <section className="relative py-20 lg:py-28 bg-gradient-to-r from-blue-950 via-slate-900 to-indigo-950 text-white overflow-hidden">
           <div className="container-main relative z-10 text-center">
@@ -382,8 +394,9 @@ export default function AdmissionsPage() {
                         <Button
                           onClick={() => {
                             setTrackQuery(submittedApp.appNo);
+                            setTrackPhone(submittedApp.phone);
                             setActiveTab('tracker');
-                            handleSearchTracking(submittedApp.appNo);
+                            handleSearchTracking(submittedApp.appNo, submittedApp.phone);
                           }}
                           variant="primary"
                           size="sm"

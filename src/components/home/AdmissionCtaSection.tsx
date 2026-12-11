@@ -1,10 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, PhoneCall, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { defaultHomepageContent, defaultSchoolSettings } from '@/lib/defaultData';
+import { schoolRepository } from '@/lib/repositories';
+import { SchoolSettings } from '@/types';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export function AdmissionCtaSection({
@@ -14,10 +16,32 @@ export function AdmissionCtaSection({
 }) {
   const { t, getLocalized, language } = useLanguage();
   const isTa = language === 'ta';
+  const [settings, setSettings] = useState<SchoolSettings>(defaultSchoolSettings);
 
-  const title = getLocalized(content, 'title') || t('home.admissionCta.title', content.title);
-  const description = getLocalized(content, 'description') || t('home.admissionCta.description', content.description);
-  const buttonText = getLocalized(content, 'buttonText') || t('home.admissionCta.enquiryBtn', content.buttonText);
+  useEffect(() => {
+    let isMounted = true;
+    schoolRepository
+      .get()
+      .then((live) => {
+        if (isMounted && live) {
+          setSettings((prev) => ({ ...prev, ...live }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const title = isTa
+    ? (content.title_ta?.trim() || t('home.admissionCta.title'))
+    : (getLocalized(content, 'title') || t('home.admissionCta.title', content.title));
+  const description = isTa
+    ? (content.description_ta?.trim() || t('home.admissionCta.description'))
+    : (getLocalized(content, 'description') || t('home.admissionCta.description', content.description));
+  const buttonText = isTa
+    ? (content.buttonText_ta?.trim() || t('home.admissionCta.enquiryBtn'))
+    : (getLocalized(content, 'buttonText') || t('home.admissionCta.enquiryBtn', content.buttonText));
 
   return (
     <section className="section-padding bg-white dark:bg-slate-950 relative">
@@ -65,10 +89,22 @@ export function AdmissionCtaSection({
               </Link>
             </div>
 
-            <div className="mt-8 text-xs text-blue-200/80">
-              {isTa ? 'உடனடித் தகவல்களுக்குப் பள்ளி அலுவலகத்தைத் தொடர்பு கொள்ளவும்: ' : 'Need immediate assistance? Contact office at '}
-              <span className="font-semibold text-white">{defaultSchoolSettings.phone}</span>
-            </div>
+            {(settings.phone || settings.email) && (
+              <div className="mt-8 text-xs text-blue-200/80">
+                {isTa
+                  ? 'உடனடித் தகவல்களுக்குப் பள்ளி அலுவலகத்தைத் தொடர்பு கொள்ளவும்: '
+                  : 'Need immediate assistance? Contact office at '}
+                {settings.phone ? (
+                  <a href={`tel:${settings.phone}`} className="font-semibold text-white hover:underline">
+                    {settings.phone}
+                  </a>
+                ) : (
+                  <a href={`mailto:${settings.email}`} className="font-semibold text-white hover:underline">
+                    {settings.email}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

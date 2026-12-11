@@ -231,7 +231,7 @@ export const defaultAboutContent: AboutContent = {
       designation: 'Headmaster, S.U.M. Higher Secondary School',
       designation_en: 'Headmaster, S.U.M. Higher Secondary School',
       designation_ta: 'தலைமையாசிரியர், S.U.M. மேல்நிலைப்பள்ளி',
-      photoUrl: '/images/headmaster.jpg',
+      photoUrl: '/images/principal-photo.jpg',
       message: 'Empowering students to achieve 100% academic results, moral integrity, and state-level accolades.',
       message_en: 'Empowering students to achieve 100% academic results, moral integrity, and state-level accolades.',
       message_ta: 'மாணவர்கள் 100% தேர்ச்சி மற்றும் ஒழுக்கத்துடன் மாநில அளவிலான சாதனைகள் படைக்க வழிகாட்டுதல்.',

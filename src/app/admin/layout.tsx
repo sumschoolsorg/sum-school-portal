@@ -28,6 +28,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isSchoolAdminOnly = pathname === '/admin/results' || pathname.startsWith('/admin/results/') ||
                             pathname === '/admin/enquiries' || pathname.startsWith('/admin/enquiries/') ||
                             pathname === '/admin/settings' || pathname.startsWith('/admin/settings/') ||
+                            pathname === '/admin/ai-settings' || pathname.startsWith('/admin/ai-settings/') ||
                             pathname === '/admin/admissions' || pathname.startsWith('/admin/admissions/') ||
                             pathname === '/admin/school-info' || pathname.startsWith('/admin/school-info/');
 

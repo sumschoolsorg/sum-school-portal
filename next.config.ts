@@ -4,8 +4,7 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   typescript: {
-    // Verified separately via dedicated 'npx tsc --noEmit' to prevent memory exhaustion
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   experimental: {
     cpus: 1,

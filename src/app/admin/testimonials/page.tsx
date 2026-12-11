@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, Column } from '@/components/ui/DataTable';
+import { Avatar } from '@/components/ui/Avatar';
 import { ImageUpload } from '@/components/ui/ImageUpload';
 import { Testimonial } from '@/types';
 import { testimonialRepository } from '@/lib/repositories';
@@ -149,11 +150,12 @@ export default function TestimonialsAdminPage() {
       header: 'Reviewer',
       cell: (item) => (
         <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={item.photoUrl || '/images/faculty-1.jpg'}
+          <Avatar
+            src={item.photoUrl}
             alt={item.name}
-            className="w-10 h-10 rounded-full object-cover border border-slate-200"
+            name={item.name}
+            size="md"
+            className="border border-slate-200 flex-shrink-0"
           />
           <div>
             <div className="font-bold text-slate-900 dark:text-white">{item.name}</div>

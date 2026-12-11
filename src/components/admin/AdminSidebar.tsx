@@ -171,13 +171,14 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
           {/* Nav List */}
           <div className="p-3 overflow-y-auto max-h-[calc(100vh-180px)] space-y-4">
-            {['Overview', 'Student Services', 'Media & Content', 'System & Settings'].map((categoryName) => {
+            {['Overview', 'AI & Intelligence', 'Student Services', 'Media & Content', 'System & Settings'].map((categoryName) => {
               const isPermitted = (href: string) => {
                 if (href === '/admin/users' || href === '/admin/migration') return isSuperAdmin;
                 if (
                   href === '/admin/results' ||
                   href === '/admin/enquiries' ||
                   href === '/admin/settings' ||
+                  href === '/admin/ai-settings' ||
                   href === '/admin/admissions' ||
                   href === '/admin/school-info'
                 ) {

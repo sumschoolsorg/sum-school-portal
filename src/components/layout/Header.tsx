@@ -164,7 +164,7 @@ export function Header() {
         { href: '/results', label: t('nav.results', 'Exam Results') },
       ],
     },
-    { href: '/admissions', label: t('nav.admissions', 'Admissions'), badge: 'Open' },
+    { href: '/admissions', label: t('nav.admissions', 'Admissions'), badge: isTa ? 'திறப்பு' : 'Open' },
     { href: '/news', label: t('nav.news', 'Announcements') },
     { href: '/events', label: t('nav.events', 'School Events') },
     { href: '/gallery', label: t('nav.gallery', 'Photo Gallery') },
@@ -199,15 +199,15 @@ export function Header() {
                 </div>
                 <div className="flex flex-col text-left min-w-0 flex-1">
                   <span className="font-heading font-black text-xs sm:text-lg lg:text-2xl text-slate-900 dark:text-white tracking-tight leading-tight group-hover:text-blue-600 transition truncate">
-                    S.U.M. SCHOOLS
+                    {t('header.schoolTitle', 'S.U.M. SCHOOLS')}
                   </span>
                   <span className="text-[8px] sm:text-[11px] lg:text-xs font-black text-blue-700 dark:text-blue-400 tracking-normal sm:tracking-wider uppercase leading-snug truncate">
-                    HIGHER SECONDARY &amp; PRIMARY
+                    {t('header.schoolSubtitle', 'HIGHER SECONDARY & PRIMARY')}
                   </span>
                   <span className="text-[8px] sm:text-[10px] lg:text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 sm:gap-1.5 mt-0.5 truncate">
-                    <span>Royappanpatti</span>
+                    <span>{isTa ? 'ராயப்பன்பட்டி' : 'Royappanpatti'}</span>
                     <span className="text-amber-500 font-bold">•</span>
-                    <span className="text-amber-600 dark:text-amber-400 font-bold">Estd. 1963</span>
+                    <span className="text-amber-600 dark:text-amber-400 font-bold">{isTa ? 'தோற்றம் 1963' : 'Estd. 1963'}</span>
                   </span>
                 </div>
               </Link>
@@ -256,8 +256,8 @@ export function Header() {
               </div>
             </div>
 
-            {/* THIRD: Diamond Jubilee Logo & Mobile Controls */}
-            <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
+            {/* THIRD: Diamond Jubilee Logo, Desktop Admin Link & Mobile Controls */}
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               <Link
                 href="/about"
                 className="hidden sm:flex items-center gap-2 hover:opacity-95 transition group"
@@ -275,12 +275,22 @@ export function Header() {
                 </div>
                 <div className="hidden 2xl:flex flex-col text-left border-l border-slate-200 dark:border-slate-700 pl-2.5">
                   <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider leading-none">
-                    DIAMOND JUBILEE
+                    {t('header.jubileeTitle', 'DIAMOND JUBILEE')}
                   </span>
                   <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                    60 Years (1963–2023)
+                    {t('header.jubileeSubtitle', '60 Years (1963–2023)')}
                   </span>
                 </div>
+              </Link>
+
+              <Link
+                href="/admin/login"
+                className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-white border border-slate-200 dark:border-slate-700 transition whitespace-nowrap shrink-0 min-h-[36px]"
+                title={t('header.adminLogin', 'Admin Portal')}
+                aria-label={t('header.adminLogin', 'Admin Portal')}
+              >
+                <Shield className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span>{isTa ? 'நிர்வாகம்' : 'Admin Portal'}</span>
               </Link>
 
               {/* Mobile Founders Quick Button on Tablet */}
@@ -308,9 +318,9 @@ export function Header() {
 
         {/* FOURTH: NAVIGATION MENU BAR (Row 2) */}
         <div className="w-full z-40 bg-slate-900 text-slate-100 border-b border-slate-800 shadow-md relative">
-          <div className="container-main flex items-center justify-end xl:justify-between min-w-0">
+          <div className="container-main flex items-center justify-end xl:justify-between gap-2 min-w-0">
             {/* Desktop Navigation Links */}
-            <nav className="hidden xl:flex items-center gap-0 py-1.5 overflow-visible" aria-label="Main Navigation">
+            <nav className={`hidden xl:flex items-center ${isTa ? 'gap-0' : 'gap-0.5'} py-1.5 shrink-0 overflow-visible`} aria-label="Main Navigation">
               {navLinks.map((link, idx) => {
                 if (link.isDropdown) {
                   return (
@@ -338,7 +348,7 @@ export function Header() {
                         aria-expanded={academicsDropdown}
                         aria-haspopup="true"
                         aria-controls={academicsDropdown ? 'academics-navigation-menu' : undefined}
-                        className={`flex items-center gap-1 px-2 py-2 text-xs 2xl:text-sm font-semibold rounded-xl transition cursor-pointer min-h-[40px] ${
+                        className={`flex items-center gap-1 ${isTa ? 'px-1.5 text-[11px]' : 'px-2 text-xs'} py-2 font-semibold rounded-xl transition cursor-pointer whitespace-nowrap shrink-0 min-h-[40px] ${
                           isActive('/academics') ||
                           isActive('/facilities') ||
                           isActive('/faculty') ||
@@ -399,7 +409,7 @@ export function Header() {
                     key={idx}
                     href={link.href}
                     aria-current={isActive(link.href) ? 'page' : undefined}
-                    className={`flex items-center gap-1.5 px-2 py-2 text-xs 2xl:text-sm font-semibold rounded-xl transition whitespace-nowrap min-h-[40px] ${
+                    className={`flex items-center gap-1 ${isTa ? 'px-1.5 text-[11px]' : 'px-2 text-xs'} py-2 font-semibold rounded-xl transition whitespace-nowrap shrink-0 min-h-[40px] ${
                       isActive(link.href)
                         ? 'bg-blue-600 text-white shadow-sm'
                         : 'text-slate-200 hover:text-white hover:bg-slate-800'
@@ -417,25 +427,17 @@ export function Header() {
             </nav>
 
             {/* Right Action Buttons */}
-            <div className="flex items-center gap-2 py-1.5">
-              <LanguageSwitcher variant="header" />
-              <Link href="/admissions" className="hidden sm:inline-block">
-                <Button variant="accent" size="sm" className="font-extrabold shadow-sm">
+            <div className="flex items-center gap-1.5 sm:gap-2 py-1.5 shrink-0">
+              <LanguageSwitcher variant="header" className="shrink-0" />
+              <Link href="/admissions" className="hidden sm:inline-block shrink-0">
+                <Button variant="accent" size="sm" className="font-extrabold shadow-sm whitespace-nowrap">
                   {t('common.applyOnline', 'Apply Online')}
                 </Button>
               </Link>
-              <Link href="/contact" className="hidden md:inline-block">
-                <Button variant="outline" size="sm" className="border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold">
+              <Link href="/contact" className="hidden md:inline-block xl:hidden shrink-0">
+                <Button variant="outline" size="sm" className="border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold whitespace-nowrap">
                   {t('common.contactUs', 'Contact Us')}
                 </Button>
-              </Link>
-              <Link
-                href="/admin/login"
-                className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition border border-slate-700/60 min-h-[36px]"
-                title={t('header.adminLogin', 'Admin Portal')}
-              >
-                <Shield className="w-3.5 h-3.5 text-blue-400" />
-                <span className="hidden 2xl:inline">{t('header.adminLogin', 'Admin')}</span>
               </Link>
             </div>
           </div>
@@ -488,13 +490,13 @@ export function Header() {
                   </div>
                   <div>
                     <div className="font-heading font-black text-sm text-slate-900 dark:text-white leading-tight">
-                      S.U.M. SCHOOLS
+                      {t('header.schoolTitle', 'S.U.M. SCHOOLS')}
                     </div>
                     <div className="text-[10px] font-bold text-blue-700 dark:text-blue-400">
-                      Higher Secondary &amp; Primary
+                      {t('header.schoolSubtitle', 'Higher Secondary & Primary')}
                     </div>
                     <div className="text-[9px] text-slate-500 font-semibold">
-                      Royappanpatti • Estd. 1963
+                      {t('header.schoolLocation', 'Royappanpatti • Estd. 1963')}
                     </div>
                   </div>
                 </div>
@@ -547,7 +549,9 @@ export function Header() {
                         />
                       </div>
                       <span className="text-[9px] font-bold text-slate-700 dark:text-slate-300 mt-1 truncate max-w-full">
-                        {founder.name.split(' ')[0]}
+                        {isTa
+                          ? founder.name_ta.replace(/^(அமரர்|நிறுவனர் அமரர் உயர்திரு\.)\s*/i, '')
+                          : founder.name.split(' ')[0]}
                       </span>
                     </div>
                   ))}

@@ -117,7 +117,7 @@ export default function AchievementsAdminPage() {
       percentage: 96.67,
       rank: '1st Rank (School Topper)',
       hometown: 'Royappanpatti',
-      imageUrl: '/images/faculty-1.jpg',
+      imageUrl: '',
       certificateUrl: '',
       status: 'published',
       isFeatured: true,

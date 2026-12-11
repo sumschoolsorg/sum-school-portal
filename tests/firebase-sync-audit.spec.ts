@@ -1,4 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@sumschools.org';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'admin@1963';
+
+async function signInAsAdmin(page: Page) {
+  await page.locator('input[type="email"], input[name="email"]').first().fill(ADMIN_EMAIL);
+  await page.locator('input[type="password"], input[name="password"]').first().fill(ADMIN_PASSWORD);
+  await page.locator('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("Login")').first().click();
+  await page.waitForURL('**/admin', { timeout: 15000 });
+}
 
 test.describe('Firebase Cloud Synchronization & Connection Monitoring Suite', () => {
   test('Admin portal displays connection status and authenticates successfully', async ({ page }) => {
@@ -8,13 +18,8 @@ test.describe('Firebase Cloud Synchronization & Connection Monitoring Suite', ()
     await expect(page.locator('text=S.U.M. SCHOOL').first()).toBeVisible();
     await expect(page.locator('text=Firebase Live').first()).toBeVisible();
 
-    // Fast 1-click access
-    const fastAccessBtn = page.locator('button:has-text("Fast 1-Click Access")');
-    await expect(fastAccessBtn).toBeVisible();
-    await fastAccessBtn.click();
-
-    // Should redirect to /admin dashboard
-    await page.waitForURL('**/admin');
+    // Sign in with Firebase credentials
+    await signInAsAdmin(page);
     await expect(page.locator('text=Dashboard Overview').first()).toBeVisible();
 
     // Topbar must NOT say "Offline Only"
@@ -53,9 +58,7 @@ test.describe('Firebase Cloud Synchronization & Connection Monitoring Suite', ()
   test('Admin Homepage editor has Manager & Correspondent card above Headmaster card', async ({ page }) => {
     // Authenticate into Admin
     await page.goto('/admin/login');
-    const fastAccessBtn = page.locator('button:has-text("Fast 1-Click Access")');
-    await fastAccessBtn.click();
-    await page.waitForURL('**/admin');
+    await signInAsAdmin(page);
 
     // Navigate to /admin/homepage
     await page.goto('/admin/homepage');

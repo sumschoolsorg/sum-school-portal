@@ -14,7 +14,7 @@ import {
 import { getIdTokenResult, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db, isConfigured } from '@/lib/firebase';
-import { onAuthChange, signIn, signOut } from '@/lib/auth';
+import { onAuthChange, signOut } from '@/lib/auth';
 
 export type AdminRole = 'super-admin' | 'admin' | 'content-manager';
 
@@ -30,7 +30,6 @@ interface AuthContextType {
   isSchoolAdmin: boolean;
   isSuperAdmin: boolean;
   refreshRole: () => Promise<void>;
-  fastLogin: (role?: AdminRole) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -44,7 +43,6 @@ const AuthContext = createContext<AuthContextType>({
   isSchoolAdmin: false,
   isSuperAdmin: false,
   refreshRole: async () => {},
-  fastLogin: async () => {},
   logout: async () => {},
 });
 
@@ -115,13 +113,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshRole = async () => {
     const activeFirebaseUser = auth.currentUser;
     if (!activeFirebaseUser) {
-      if (!isConfigured && typeof window !== 'undefined') {
-        const localRole = localStorage.getItem('sum_fast_login') as AdminRole | null;
-        if (localRole && ['super-admin', 'admin', 'content-manager'].includes(localRole)) {
-          applyRoleState(localRole, false);
-          return;
-        }
-      }
       applyRoleState(null, false);
       return;
     }
@@ -141,32 +132,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!currentUser) {
         if (typeof window !== 'undefined') {
-          const fastLoginRole = localStorage.getItem('sum_fast_login') as AdminRole | null;
-          if (
-            fastLoginRole &&
-            ['super-admin', 'admin', 'content-manager'].includes(fastLoginRole) &&
-            isMounted &&
-            currentVersion === authChangeVersion
-          ) {
-            // Re-authenticate live with Firebase Auth if configured
-            if (isConfigured) {
-              try {
-                await signIn(PRIMARY_SUPER_ADMIN_EMAIL, 'admin@1963');
-                return;
-              } catch (autoErr) {
-                console.warn('Auto Firebase sign-in attempt warning:', autoErr);
-              }
-            }
-
-            const mockUser = {
-              uid: 'local-offline-admin-uid',
-              email: PRIMARY_SUPER_ADMIN_EMAIL,
-              displayName: 'School Administrator',
-            } as unknown as User;
-            setUser(mockUser);
-            applyRoleState(fastLoginRole, false);
-            setLoading(false);
-            return;
+          try {
+            localStorage.removeItem('sum_fast_login');
+          } catch {
+            // ignore
           }
         }
         if (isMounted && currentVersion === authChangeVersion) {
@@ -187,29 +156,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unsubscribe();
     };
   }, []);
-
-  const fastLogin = async (targetRole: AdminRole = 'super-admin') => {
-    setLoading(true);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sum_fast_login', targetRole);
-      localStorage.setItem('sum_data_mode', 'firebase');
-    }
-    try {
-      // First attempt authentic Firebase Authentication with admin credentials
-      await signIn(PRIMARY_SUPER_ADMIN_EMAIL, 'admin@1963');
-      // The onAuthChange listener will fire automatically and set user + isCloudAuthenticated: true
-    } catch (cloudErr) {
-      console.warn('Live Firebase Auth sign-in failed, falling back to local admin session:', cloudErr);
-      const mockUser = {
-        uid: 'local-offline-admin-uid',
-        email: PRIMARY_SUPER_ADMIN_EMAIL,
-        displayName: 'School Administrator',
-      } as unknown as User;
-      setUser(mockUser);
-      applyRoleState(targetRole, false);
-      setLoading(false);
-    }
-  };
 
   const logout = async () => {
     if (typeof window !== 'undefined') {
@@ -240,7 +186,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isSchoolAdmin,
         isSuperAdmin,
         refreshRole,
-        fastLogin,
         logout,
       }}
     >

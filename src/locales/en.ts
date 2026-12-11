@@ -97,10 +97,13 @@ export const en = {
     emailLabel: 'Email Address',
     timingsLabel: 'Working Hours',
     viewOnMaps: 'View on Google Maps',
+    recognizedBoard: 'Recognized by Tamil Nadu Education Board',
+    schoolCategory: 'Govt. Aided / Non-Profitable',
     copyright: '© {year} S.U.M. Higher Secondary & Primary School, Royappanpatti. All rights reserved.',
     privacyPolicy: 'Privacy Policy',
     termsConditions: 'Terms & Conditions',
     adminPortal: 'Admin Portal',
+    developedBy: 'Website Designed & Developed by THENIJOBS',
   },
 
   home: {

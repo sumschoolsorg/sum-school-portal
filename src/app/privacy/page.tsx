@@ -1,12 +1,29 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { websiteSettingsRepository } from '@/lib/repositories';
 
 export default function PrivacyPolicyPage() {
   const { t, language } = useLanguage();
+  const [customPolicy, setCustomPolicy] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+    websiteSettingsRepository
+      .get()
+      .then((ws) => {
+        if (isMounted && ws?.privacyPolicy?.trim()) {
+          setCustomPolicy(ws.privacyPolicy.trim());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -28,7 +45,9 @@ export default function PrivacyPolicyPage() {
         <section className="section-padding bg-white dark:bg-slate-950">
           <div className="container-main max-w-4xl space-y-8 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/40 text-blue-900 dark:text-blue-200">
-              {t('privacy.intro', 'S.U.M. Higher Secondary & Primary School, Royappanpatti respects the privacy of students, parents, alumni, and website visitors. This Privacy Policy explains how information gathered through our official digital portal is collected, stored, and protected.')}
+              {language !== 'ta' && customPolicy
+                ? customPolicy
+                : t('privacy.intro', 'S.U.M. Higher Secondary & Primary School, Royappanpatti respects the privacy of students, parents, alumni, and website visitors. This Privacy Policy explains how information gathered through our official digital portal is collected, stored, and protected.')}
             </div>
 
             <div>

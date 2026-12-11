@@ -18,12 +18,13 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import { MultiAISettings, AIProviderId } from '@/types/ai';
 import { defaultMultiAISettings } from '@/lib/ai/defaultAiSettings';
 
 export default function AdminAISettingsPage() {
+  const { user, loading: authLoading } = useAuth();
   const [settings, setSettings] = useState<MultiAISettings>(defaultMultiAISettings);
-  const [, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
   // Key testing states
@@ -36,20 +37,28 @@ export default function AdminAISettingsPage() {
   const [testingOpenai, setTestingOpenai] = useState(false);
 
   useEffect(() => {
-    fetch('/api/ai/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.settings) {
+    if (authLoading || !user) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/ai/settings', {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        const data = await res.json();
+        if (!cancelled && data.success && data.settings) {
           setSettings(data.settings);
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Failed to load AI settings:', err);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, []);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading]);
 
   const handleTestConnection = async (provider: 'gemini' | 'openai') => {
     const key = provider === 'gemini' ? geminiKeyInput : openaiKeyInput;
@@ -57,14 +66,22 @@ export default function AdminAISettingsPage() {
       toast.error(`Please enter a valid ${provider.toUpperCase()} API key to test.`);
       return;
     }
+    if (!user) {
+      toast.error('Please sign in again to test connections.');
+      return;
+    }
 
     if (provider === 'gemini') setTestingGemini(true);
     if (provider === 'openai') setTestingOpenai(true);
 
     try {
+      const idToken = await user.getIdToken();
       const res = await fetch('/api/ai/test-connection', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           provider,
           apiKey: key,
@@ -100,18 +117,27 @@ export default function AdminAISettingsPage() {
   };
 
   const handleSaveSettings = async () => {
+    if (!user) {
+      toast.error('Please sign in again to save settings.');
+      return;
+    }
     setIsSaving(true);
     try {
+      const idToken = await user.getIdToken();
       const res = await fetch('/api/ai/settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify(settings),
       });
       const data = await res.json();
       if (data.success) {
+        if (data.settings) setSettings(data.settings);
         toast.success('Multi-AI configuration saved successfully!');
       } else {
-        toast.error('Failed to save settings.');
+        toast.error(data.error || 'Failed to save settings.');
       }
     } catch {
       toast.error('Network error saving settings.');
@@ -286,6 +312,7 @@ export default function AdminAISettingsPage() {
                   <button
                     type="button"
                     onClick={() => setShowGeminiKey(!showGeminiKey)}
+                    aria-label={showGeminiKey ? 'Hide Gemini API key' : 'Show Gemini API key'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     {showGeminiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -373,6 +400,7 @@ export default function AdminAISettingsPage() {
                   <button
                     type="button"
                     onClick={() => setShowOpenaiKey(!showOpenaiKey)}
+                    aria-label={showOpenaiKey ? 'Hide OpenAI API key' : 'Show OpenAI API key'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     {showOpenaiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -43,12 +43,12 @@ export async function POST(request: NextRequest) {
     const input = body as Record<string, unknown>;
     const applicationNumber = typeof input.applicationNumber === 'string' ? input.applicationNumber.trim().toUpperCase() : '';
     const phone = typeof input.phone === 'string' ? input.phone.replace(/\D/g, '') : '';
-    if (!/^[A-Z0-9-]{6,40}$/.test(applicationNumber) || phone.length < 10 || phone.length > 15) {
+    if (!/^[A-Z0-9-]{6,64}$/.test(applicationNumber) || phone.length < 10 || phone.length > 15) {
       return NextResponse.json({ success: false, message: 'Enter a valid application number and registered phone number.' }, { status: 400 });
     }
 
     const cleanPhone = phone.slice(-10);
-    const allowedStatuses = ['new', 'contacted', 'follow-up', 'approved', 'rejected'];
+    const allowedStatuses = ['new', 'pending', 'contacted', 'follow-up', 'approved', 'rejected', 'resolved'];
 
     const db = getFirebaseAdminDb();
     if (!db) {

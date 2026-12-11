@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
@@ -20,9 +21,11 @@ import {
   User,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import { AIChatMessage, AIProviderId } from '@/types/ai';
 
 export default function AdminAIAssistantPage() {
+  const { user, isSchoolAdmin } = useAuth();
   const [provider, setProvider] = useState<AIProviderId>('gemini');
   const [inputPrompt, setInputPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -93,9 +96,19 @@ export default function AdminAIAssistantPage() {
     setIsGenerating(true);
 
     try {
+      if (!user) {
+        toast.error('Please sign in again to use AI Copilot.');
+        setIsGenerating(false);
+        return;
+      }
+
+      const idToken = await user.getIdToken();
       const res = await fetch('/api/ai/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           provider,
           prompt: text,
@@ -162,13 +175,16 @@ export default function AdminAIAssistantPage() {
               ]}
             />
           </div>
-          <a
-            href="/admin/ai-settings"
-            className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
-            title="Configure AI API Keys & Settings"
-          >
-            <Cpu className="w-5 h-5 text-blue-600" />
-          </a>
+          {isSchoolAdmin && (
+            <Link
+              href="/admin/ai-settings"
+              className="p-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
+              title="Configure AI API Keys & Settings"
+              aria-label="Configure AI API Keys & Settings"
+            >
+              <Cpu className="w-5 h-5 text-blue-600" />
+            </Link>
+          )}
         </div>
       </div>
 

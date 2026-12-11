@@ -5,7 +5,7 @@ export const defaultMultiAISettings: MultiAISettings = {
   fallbackProvider: 'openai',
   autoFallbackEnabled: true,
   dailyTokenQuota: 100000,
-  usedTokensToday: 14200,
+  usedTokensToday: 0,
   requireAdminApprovalForBroadcasts: true,
   maskStudentPii: true,
   systemTone: 'formal',

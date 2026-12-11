@@ -177,7 +177,7 @@ export function ContactSection() {
                   </span>
                 </div>
                 <a
-                  href={defaultSchoolSettings.googleMapsUrl}
+                  href={settings.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 shrink-0"
@@ -191,7 +191,7 @@ export function ContactSection() {
               <div className="h-64 w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 relative bg-slate-100">
                 <iframe
                   title="S.U.M. HIGHER SECONDARY & PRIMARY SCHOOL Campus Location"
-                  src={defaultSchoolSettings.googleMapsEmbedUrl}
+                  src={settings.googleMapsEmbedUrl}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -205,12 +205,12 @@ export function ContactSection() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-500 px-2 min-w-0">
                 <span>📍 GPS: 9.772386, 77.3412086</span>
                 <a
-                  href={defaultSchoolSettings.googleMapsUrl}
+                  href={settings.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-600 hover:underline font-semibold break-all"
                 >
-                  maps.app.goo.gl/Q1VbvDa2VjnwkAQh9
+                  {t('footer.viewOnMaps', 'Open in Google Maps')}
                 </a>
               </div>
             </div>

@@ -111,7 +111,7 @@ export function LanguageSwitcher({ variant = 'header', className = '' }: Languag
       <button
         type="button"
         onClick={() => handleSelect('en')}
-        className={`px-2.5 py-1 rounded-full text-xs font-bold tracking-wide transition-all duration-200 cursor-pointer ${
+        className={`px-2 py-1 rounded-full text-xs font-bold tracking-wide transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
           language === 'en'
             ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs scale-100'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -124,7 +124,7 @@ export function LanguageSwitcher({ variant = 'header', className = '' }: Languag
       <button
         type="button"
         onClick={() => handleSelect('ta')}
-        className={`px-2.5 py-1 rounded-full text-xs font-bold tracking-wide transition-all duration-200 cursor-pointer ${
+        className={`px-2 py-1 rounded-full text-xs font-bold tracking-normal transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
           language === 'ta'
             ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs scale-100'
             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'

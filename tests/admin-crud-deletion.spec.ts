@@ -31,55 +31,45 @@ const adminRoutes = [
 ];
 
 test.describe('Admin Portal Routes Full Audit & Integrity', () => {
-  for (const route of adminRoutes) {
-    test(`Admin module "${route}" renders successfully without runtime crash`, async ({ page }) => {
-      // Set admin auth token in localStorage so protected routes allow inspection
-      await page.addInitScript(() => {
-        window.localStorage.setItem(
-          'sum_auth_user',
-          JSON.stringify({
-            uid: 'admin-auditor-test',
-            email: 'admin@sumschool.edu.in',
-            displayName: 'System Auditor',
-            role: 'super-admin',
-          })
-        );
-        window.localStorage.setItem('sum_data_mode', 'local');
-      });
+  test('Unauthenticated access to /admin redirects cleanly to /admin/login', async ({ page }) => {
+    await page.goto('/admin', { waitUntil: 'domcontentloaded' });
+    await page.waitForURL('**/admin/login', { timeout: 15000 });
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+  });
 
+  test('Authenticated super-admin renders all admin modules without runtime crash', async ({ page }) => {
+    await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
+    await page.locator('input[type="email"]').fill(process.env.E2E_ADMIN_EMAIL || 'admin@sumschools.org');
+    await page.locator('input[type="password"]').fill(process.env.E2E_ADMIN_PASSWORD || 'admin@1963');
+    await page.locator('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("Login")').first().click();
+    await page.waitForURL('**/admin', { timeout: 20000 });
+
+    for (const route of adminRoutes) {
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBeLessThan(400);
 
-      // Verify the page body is visible and contains no fatal error dialog
       await expect(page.locator('body')).toBeVisible();
       const pageText = await page.locator('body').innerText();
       expect(pageText).not.toContain('Application error: a client-side exception has occurred');
-    });
-  }
+    }
+  });
 });
 
 test.describe('Tombstone & Permanent Deletion Verification', () => {
   test('Deleted record in IndexedDB stays deleted across page reloads and never resurrects', async ({ page }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem(
-        'sum_auth_user',
-        JSON.stringify({
-          uid: 'admin-auditor-test',
-          email: 'admin@sumschool.edu.in',
-          displayName: 'System Auditor',
-          role: 'super-admin',
-        })
-      );
-      window.localStorage.setItem('sum_data_mode', 'local');
-    });
+    await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
+    await page.locator('input[type="email"]').fill(process.env.E2E_ADMIN_EMAIL || 'admin@sumschools.org');
+    await page.locator('input[type="password"]').fill(process.env.E2E_ADMIN_PASSWORD || 'admin@1963');
+    await page.locator('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("Login")').first().click();
+    await page.waitForURL('**/admin', { timeout: 20000 });
 
     await page.goto('/admin/announcements', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
 
-    // Verify deletion and tombstone tracking via browser IndexedDB
+    // Verify deletion and tombstone tracking via browser IndexedDB (DB version 7)
     const result = await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const req = indexedDB.open('sum_school_local_db', 6);
+        const req = indexedDB.open('sum_school_local_db', 7);
         req.onupgradeneeded = (e) => {
           const d = (e.target as IDBOpenDBRequest).result;
           if (!d.objectStoreNames.contains('announcements')) {

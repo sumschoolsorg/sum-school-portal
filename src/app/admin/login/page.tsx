@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
     try {
       await signIn(cleanEmail, password);
       if (typeof window !== 'undefined') {
-        localStorage.setItem('sum_fast_login', 'super-admin');
+        localStorage.removeItem('sum_fast_login');
         localStorage.setItem('sum_data_mode', 'firebase');
       }
       toast.success('Signed in to Firebase Cloud! Welcome to the Admin Portal.');

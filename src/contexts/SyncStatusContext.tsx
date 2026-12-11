@@ -82,19 +82,12 @@ export function SyncStatusProvider({ children }: { children: ReactNode }) {
       return true;
     } catch (err: unknown) {
       const msg = (err as Error)?.message || 'Firebase service unreachable';
-      console.warn('Firebase connectivity probe:', msg);
-      if (navigator.onLine && isConfigured) {
-        setStatus('ONLINE');
-        setIsCloudConnected(true);
-        setLastError(null);
-        setLastSyncTime(new Date());
-      } else {
-        setStatus('OFFLINE');
-        setIsCloudConnected(false);
-        setLastError(msg);
-      }
+      console.warn('Firebase connectivity probe failed:', msg);
+      setStatus(navigator.onLine && isConfigured ? 'SYNC_ERROR' : 'OFFLINE');
+      setIsCloudConnected(false);
+      setLastError(msg);
       checkInProgress.current = false;
-      return navigator.onLine;
+      return false;
     }
   }, [isCloudConnected]);
 

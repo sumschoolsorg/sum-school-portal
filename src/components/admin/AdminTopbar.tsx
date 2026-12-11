@@ -33,6 +33,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin/research': 'Heritage & Historical Research',
   '/admin/theme': 'Branding & Theme Settings',
   '/admin/enquiries': 'Admission Applications & Enquiries',
+  '/admin/ai-assistant': 'AI Copilot & Studio',
+  '/admin/ai-settings': 'Multi-AI Providers & Settings',
   '/admin/alumni': '60+ Years of Proud Alumni Heritage',
   '/admin/transport': 'Transport Routes & Bus Schedules',
   '/admin/results': 'Student Results & Grade Cards',

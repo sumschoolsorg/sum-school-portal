@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -29,7 +29,7 @@ export default function AdminUsersPage() {
     name: '',
     email: '',
     uid: '',
-    photoUrl: '/images/principal-photo.jpg',
+    photoUrl: '',
     role: 'admin',
     status: 'active',
   });
@@ -59,7 +59,7 @@ export default function AdminUsersPage() {
       name: '',
       email: '',
       uid: '',
-      photoUrl: '/images/faculty-1.jpg',
+      photoUrl: '',
       role: 'admin',
       status: 'active',
     });
@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
           id: userUid,
           name: formData.name || '',
           email: formData.email || '',
-          photoUrl: formData.photoUrl || '/images/faculty-1.jpg',
+          photoUrl: formData.photoUrl || '',
           role: formData.role || 'admin',
           status: formData.status || 'active',
           uid: userUid,
@@ -202,14 +202,13 @@ export default function AdminUsersPage() {
       sortable: true,
       cell: (user) => (
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden bg-slate-200 border border-slate-300 flex-shrink-0">
-            <Image
-              src={user.photoUrl || '/images/faculty-1.jpg'}
-              alt={user.name}
-              fill
-              className="object-cover"
-            />
-          </div>
+          <Avatar
+            src={user.photoUrl}
+            alt={user.name}
+            name={user.name}
+            size="md"
+            className="border border-slate-300 flex-shrink-0"
+          />
           <div>
             <div className="font-semibold text-slate-900">{user.name}</div>
             <div className="text-xs text-slate-500 font-mono">{user.email}</div>
@@ -320,7 +319,7 @@ export default function AdminUsersPage() {
           <Input
             label="Official Email Address *"
             type="email"
-            placeholder="admin@sumschool.edu.in"
+            placeholder="admin@sumschools.org"
             value={formData.email || ''}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             required

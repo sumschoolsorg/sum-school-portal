@@ -1,12 +1,29 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { websiteSettingsRepository } from '@/lib/repositories';
 
 export default function TermsPage() {
   const { t, language } = useLanguage();
+  const [customTerms, setCustomTerms] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+    websiteSettingsRepository
+      .get()
+      .then((ws) => {
+        if (isMounted && ws?.termsAndConditions?.trim()) {
+          setCustomTerms(ws.termsAndConditions.trim());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -26,7 +43,9 @@ export default function TermsPage() {
         <section className="section-padding bg-white dark:bg-slate-950">
           <div className="container-main max-w-4xl space-y-8 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/40 text-amber-900 dark:text-amber-200">
-              {t('terms.intro', 'By accessing and using the official web portal of Savariyappa Udaiyar Memorial Higher Secondary & Primary School, you agree to comply with institutional policies and guidelines.')}
+              {language !== 'ta' && customTerms
+                ? customTerms
+                : t('terms.intro', 'By accessing and using the official web portal of Savariyappa Udaiyar Memorial Higher Secondary & Primary School, you agree to comply with institutional policies and guidelines.')}
             </div>
 
             <div>

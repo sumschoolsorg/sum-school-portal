@@ -4,10 +4,9 @@ test.describe('Keyboard & Input Focus Stability', () => {
   test('typing into modal input does not lose focus or auto-blur across keystrokes', async ({ page }) => {
     // 1. Login to admin dashboard
     await page.goto('/admin/login');
-
-    const fastAccessBtn = page.locator('button:has-text("Fast 1-Click Access")');
-    await expect(fastAccessBtn).toBeVisible({ timeout: 10000 });
-    await fastAccessBtn.click();
+    await page.locator('input[type="email"], input[name="email"]').first().fill(process.env.E2E_ADMIN_EMAIL || 'admin@sumschools.org');
+    await page.locator('input[type="password"], input[name="password"]').first().fill(process.env.E2E_ADMIN_PASSWORD || 'admin@1963');
+    await page.locator('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("Login")').first().click();
 
     await page.waitForURL('**/admin', { timeout: 15000 });
 
@@ -49,10 +48,11 @@ test.describe('Keyboard & Input Focus Stability', () => {
     // Verify final value is strictly 'UPDATE'
     await expect(titleInput).toHaveValue(testText);
 
-    // Close modal
+    // Close modal and verify trigger focus restores cleanly
     const closeBtn = page.getByRole('button', { name: /Close dialog|Close/i });
     await closeBtn.click();
     await expect(modalHeading).not.toBeVisible();
+    await expect(addBtn).toBeFocused();
   });
 
   test('label click focuses corresponding input in public admissions enquiry form', async ({ page }) => {
